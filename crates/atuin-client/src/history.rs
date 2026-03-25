@@ -26,6 +26,7 @@ pub(crate) const HISTORY_VERSION: &str = HISTORY_VERSION_V1;
 pub const HISTORY_TAG: &str = "history";
 const HISTORY_AUTHOR_ENV: &str = "ATUIN_HISTORY_AUTHOR";
 const HISTORY_INTENT_ENV: &str = "ATUIN_HISTORY_INTENT";
+const HISTORY_SHELL_ENV: &str = "ATUIN_SHELL";
 
 #[derive(Clone, Debug, Eq, PartialEq, Hash)]
 pub struct HistoryId(pub String);
@@ -79,6 +80,8 @@ pub struct History {
     pub author: String,
     /// Optional rationale for why the command was executed.
     pub intent: Option<String>,
+    /// The shell that ran this command (e.g. "bash", "zsh", "fish").
+    pub shell: Option<String>,
     /// Timestamp, which is set when the entry is deleted, allowing a soft delete.
     pub deleted_at: Option<OffsetDateTime>,
 }
@@ -132,6 +135,7 @@ impl History {
         hostname: Option<String>,
         author: Option<String>,
         intent: Option<String>,
+        shell: Option<String>,
         deleted_at: Option<OffsetDateTime>,
     ) -> Self {
         let session = session
@@ -143,6 +147,8 @@ impl History {
             .unwrap_or_else(|| Self::author_from_hostname(hostname.as_str()));
         let intent = Self::normalize_optional_field(intent)
             .or_else(|| Self::normalize_optional_field(env::var(HISTORY_INTENT_ENV).ok()));
+        let shell = Self::normalize_optional_field(shell)
+            .or_else(|| Self::normalize_optional_field(env::var(HISTORY_SHELL_ENV).ok()));
 
         Self {
             id: uuid_v7().as_simple().to_string().into(),
@@ -155,6 +161,7 @@ impl History {
             hostname,
             author,
             intent,
+            shell,
             deleted_at,
         }
     }
@@ -169,8 +176,10 @@ impl History {
 
         // write the version
         encode::write_u16(&mut output, HISTORY_RECORD_VERSION_V1)?;
-        let include_intent = self.intent.is_some();
-        encode::write_array_len(&mut output, 10 + u32::from(include_intent))?;
+        let optional_tail_fields =
+            u32::from(self.intent.is_some() || self.shell.is_some())
+            + u32::from(self.shell.is_some());
+        encode::write_array_len(&mut output, 10 + optional_tail_fields)?;
 
         encode::write_str(&mut output, &self.id.0)?;
         encode::write_u64(&mut output, self.timestamp.unix_timestamp_nanos() as u64)?;
@@ -187,8 +196,14 @@ impl History {
         }
 
         encode::write_str(&mut output, self.author.as_str())?;
-        if let Some(intent) = &self.intent {
-            encode::write_str(&mut output, intent.as_str())?;
+        if self.intent.is_some() || self.shell.is_some() {
+            encode::write_str(
+                &mut output,
+                self.intent.as_deref().unwrap_or(""),
+            )?;
+        }
+        if let Some(shell) = &self.shell {
+            encode::write_str(&mut output, shell.as_str())?;
         }
 
         Ok(DecryptedData(output))
@@ -271,6 +286,7 @@ impl History {
             hostname: hostname.to_owned(),
             author: Self::author_from_hostname(hostname),
             intent: None,
+            shell: None,
             deleted_at: deleted_at
                 .map(|t| OffsetDateTime::from_unix_timestamp_nanos(t as i128))
                 .transpose()?,
@@ -294,7 +310,7 @@ impl History {
 
         let nfields = decode::read_array_len(&mut bytes).map_err(error_report)?;
 
-        if !(10..=11).contains(&nfields) {
+        if !(10..=12).contains(&nfields) {
             bail!("cannot decrypt history from a different version of Atuin");
         }
 
@@ -322,6 +338,13 @@ impl History {
         };
         let (author, bytes) = Self::read_optional_string(bytes)?;
         let (intent, bytes) = if nfields > 10 {
+            let (intent, bytes) = Self::read_optional_string(bytes)?;
+            // Treat empty string as None (written when shell is present but intent is not)
+            (intent.filter(|s| !s.is_empty()), bytes)
+        } else {
+            (None, bytes)
+        };
+        let (shell, bytes) = if nfields > 11 {
             Self::read_optional_string(bytes)?
         } else {
             (None, bytes)
@@ -342,6 +365,7 @@ impl History {
             hostname: hostname.to_owned(),
             author: author.unwrap_or_else(|| Self::author_from_hostname(hostname)),
             intent,
+            shell,
             deleted_at: deleted_at
                 .map(|t| OffsetDateTime::from_unix_timestamp_nanos(t as i128))
                 .transpose()?,
@@ -615,6 +639,7 @@ mod tests {
             hostname: "fvfg936c0kpf:conrad.ludgate".to_owned(),
             author: "conrad.ludgate".to_owned(),
             intent: None,
+            shell: Some("zsh".to_owned()),
             deleted_at: None,
         };
 
@@ -643,6 +668,7 @@ mod tests {
             hostname: "fvfg936c0kpf:conrad.ludgate".to_owned(),
             author: "conrad.ludgate".to_owned(),
             intent: None,
+            shell: Some("bash".to_owned()),
             deleted_at: Some(datetime!(2023-11-19 20:18 +00:00)),
         };
 
@@ -667,6 +693,7 @@ mod tests {
             hostname: "fvfg936c0kpf:conrad.ludgate".to_owned(),
             author: "claude".to_owned(),
             intent: Some("check repository status".to_owned()),
+            shell: Some("fish".to_owned()),
             deleted_at: None,
         };
 
@@ -709,6 +736,7 @@ mod tests {
             hostname: "fvfg936c0kpf:conrad.ludgate".to_owned(),
             author: "conrad.ludgate".to_owned(),
             intent: None,
+            shell: None,
             deleted_at: None,
         };
 

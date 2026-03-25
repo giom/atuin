@@ -255,6 +255,7 @@ fn decode(bytes: &[u8]) -> Result<History> {
         hostname: hostname.to_owned(),
         author: History::author_from_hostname(hostname),
         intent: None,
+        shell: None,
         deleted_at: deleted_at
             .map(|t| OffsetDateTime::parse(t, &Rfc3339))
             .transpose()?,
@@ -291,6 +292,7 @@ mod test {
             .hostname("booop".into())
             .author("booop".into())
             .intent(None)
+            .shell(None)
             .deleted_at(None)
             .build()
             .into();
@@ -337,6 +339,7 @@ mod test {
             hostname: "fvfg936c0kpf:conrad.ludgate".to_owned(),
             author: "conrad.ludgate".to_owned(),
             intent: None,
+            shell: None,
             deleted_at: None,
         };
 
@@ -360,6 +363,7 @@ mod test {
             hostname: "fvfg936c0kpf:conrad.ludgate".to_owned(),
             author: "conrad.ludgate".to_owned(),
             intent: None,
+            shell: None,
             deleted_at: Some(datetime!(2023-05-28 18:35:40.633872 +00:00)),
         };
 
@@ -393,6 +397,7 @@ mod test {
             hostname: "fvfg936c0kpf:conrad.ludgate".to_owned(),
             author: "conrad.ludgate".to_owned(),
             intent: None,
+            shell: None,
             deleted_at: None,
         };
 

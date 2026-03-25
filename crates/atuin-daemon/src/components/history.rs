@@ -136,6 +136,7 @@ impl HistorySvc for HistoryGrpcService {
             .cwd(req.cwd)
             .session(req.session)
             .hostname(req.hostname)
+            .shell(req.shell)
             .build()
             .into();
 

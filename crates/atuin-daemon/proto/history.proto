@@ -10,6 +10,7 @@ message StartHistoryRequest {
   string hostname = 5;
   string author = 6;
   string intent = 7;
+  string shell = 8;
 }
 
 message EndHistoryRequest {

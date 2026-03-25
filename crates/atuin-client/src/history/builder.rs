@@ -24,6 +24,8 @@ pub struct HistoryImported {
     author: Option<String>,
     #[builder(default, setter(strip_option, into))]
     intent: Option<String>,
+    #[builder(default, setter(strip_option, into))]
+    shell: Option<String>,
 }
 
 impl From<HistoryImported> for History {
@@ -38,6 +40,7 @@ impl From<HistoryImported> for History {
             imported.hostname,
             imported.author,
             imported.intent,
+            imported.shell,
             None,
         )
     }
@@ -59,6 +62,8 @@ pub struct HistoryCaptured {
     author: Option<String>,
     #[builder(default, setter(strip_option, into))]
     intent: Option<String>,
+    #[builder(default, setter(strip_option, into))]
+    shell: Option<String>,
 }
 
 impl From<HistoryCaptured> for History {
@@ -73,6 +78,7 @@ impl From<HistoryCaptured> for History {
             None,
             captured.author,
             captured.intent,
+            captured.shell,
             None,
         )
     }
@@ -93,6 +99,7 @@ pub struct HistoryFromDb {
     hostname: String,
     author: String,
     intent: Option<String>,
+    shell: Option<String>,
     deleted_at: Option<time::OffsetDateTime>,
 }
 
@@ -109,6 +116,7 @@ impl From<HistoryFromDb> for History {
             hostname: from_db.hostname,
             author: from_db.author,
             intent: from_db.intent,
+            shell: from_db.shell,
             deleted_at: from_db.deleted_at,
         }
     }
@@ -134,6 +142,8 @@ pub struct HistoryDaemonCapture {
     author: Option<String>,
     #[builder(default, setter(strip_option, into))]
     intent: Option<String>,
+    #[builder(default, setter(strip_option, into))]
+    shell: Option<String>,
 }
 
 impl From<HistoryDaemonCapture> for History {
@@ -148,6 +158,7 @@ impl From<HistoryDaemonCapture> for History {
             Some(captured.hostname),
             captured.author,
             captured.intent,
+            captured.shell,
             None,
         )
     }
