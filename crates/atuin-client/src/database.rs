@@ -512,6 +512,13 @@ impl Database for Sqlite {
         let mut regexes = Vec::new();
         match search_mode {
             SearchMode::Prefix => sql.and_where_like_left("command", query.replace('*', "%")),
+            // WordBoundary uses fulltext SQL for coarse filtering, then post-filters in Rust
+            SearchMode::WordBoundary => {
+                for token in query.split_whitespace() {
+                    sql.and_where_like_any("command", token);
+                }
+                &mut sql
+            }
             _ => {
                 let mut is_or = false;
                 for token in QueryTokenizer::new(query) {

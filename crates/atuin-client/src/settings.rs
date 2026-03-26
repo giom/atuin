@@ -67,6 +67,10 @@ pub enum SearchMode {
     #[serde(rename = "daemon-fuzzy")]
     #[clap(aliases = &["daemon-fuzzy"])]
     DaemonFuzzy,
+
+    #[serde(rename = "word-boundary")]
+    #[clap(aliases = &["word-boundary"])]
+    WordBoundary,
 }
 
 impl SearchMode {
@@ -77,6 +81,7 @@ impl SearchMode {
             SearchMode::Fuzzy => "FUZZY",
             SearchMode::Skim => "SKIM",
             SearchMode::DaemonFuzzy => "DAEMON",
+            SearchMode::WordBoundary => "WORDBND",
         }
     }
     pub fn next(&self, settings: &Settings) -> Self {
@@ -88,9 +93,13 @@ impl SearchMode {
             SearchMode::FullText if settings.search_mode == SearchMode::DaemonFuzzy => {
                 SearchMode::DaemonFuzzy
             }
+            // if the user is using word-boundary, we go to word-boundary
+            SearchMode::FullText if settings.search_mode == SearchMode::WordBoundary => {
+                SearchMode::WordBoundary
+            }
             // otherwise fuzzy.
             SearchMode::FullText => SearchMode::Fuzzy,
-            SearchMode::Fuzzy | SearchMode::Skim | SearchMode::DaemonFuzzy => SearchMode::Prefix,
+            SearchMode::Fuzzy | SearchMode::Skim | SearchMode::DaemonFuzzy | SearchMode::WordBoundary => SearchMode::Prefix,
         }
     }
 }
