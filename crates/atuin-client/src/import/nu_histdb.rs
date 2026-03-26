@@ -40,7 +40,8 @@ impl From<HistDbEntry> for History {
             .exit(histdb_item.exit_status)
             .duration(histdb_item.duration_ms)
             .session(format!("{:x}", histdb_item.session_id))
-            .hostname(String::from_utf8(histdb_item.hostname).unwrap());
+            .hostname(String::from_utf8(histdb_item.hostname).unwrap())
+            .shell("nu");
 
         imported.build().into()
     }

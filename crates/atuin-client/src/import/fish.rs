@@ -72,7 +72,7 @@ impl Importer for Fish {
                 // first, we must deal with the prev cmd
                 if let Some(cmd) = cmd.take() {
                     let time = time.unwrap_or(now);
-                    let entry = History::import().timestamp(time).command(cmd);
+                    let entry = History::import().timestamp(time).command(cmd).shell("fish");
 
                     loader.push(entry.build().into()).await?;
                 }

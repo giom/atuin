@@ -80,7 +80,7 @@ impl Importer for Bash {
                     next_timestamp = t;
                 }
                 LineType::Command(c) => {
-                    let imported = History::import().timestamp(next_timestamp).command(c);
+                    let imported = History::import().timestamp(next_timestamp).command(c).shell("bash");
 
                     h.push(imported.build().into()).await?;
                     next_timestamp += timestamp_increment;

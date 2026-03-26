@@ -85,7 +85,8 @@ impl Importer for Zsh {
                     let imported = History::import()
                         // preserve ordering
                         .timestamp(now - offset)
-                        .command(command.trim_end().to_string());
+                        .command(command.trim_end().to_string())
+                        .shell("zsh");
 
                     h.push(imported.build().into()).await?;
                 }
@@ -113,7 +114,8 @@ fn parse_extended(line: &str, counter: i64) -> History {
     let imported = History::import()
         .timestamp(time)
         .command(command.trim_end().to_string())
-        .duration(duration);
+        .duration(duration)
+        .shell("zsh");
 
     imported.build().into()
 }

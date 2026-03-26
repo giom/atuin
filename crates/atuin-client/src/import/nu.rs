@@ -57,7 +57,7 @@ impl Importer for Nu {
             let offset = time::Duration::nanoseconds(counter);
             counter += 1;
 
-            let entry = History::import().timestamp(now - offset).command(cmd);
+            let entry = History::import().timestamp(now - offset).command(cmd).shell("nu");
 
             h.push(entry.build().into()).await?;
         }

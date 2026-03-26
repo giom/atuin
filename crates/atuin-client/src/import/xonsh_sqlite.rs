@@ -43,7 +43,8 @@ impl HistDbEntry {
                 .command(self.inp)
                 .cwd(self.cwd)
                 .session(session_id)
-                .hostname(hostname);
+                .hostname(hostname)
+                .shell("xonsh");
             imported.build().into()
         } else {
             let imported = History::import()
@@ -52,7 +53,8 @@ impl HistDbEntry {
                 .command(self.inp)
                 .cwd(self.cwd)
                 .session(session_id)
-                .hostname(hostname);
+                .hostname(hostname)
+                .shell("xonsh");
             imported.build().into()
         }
     }

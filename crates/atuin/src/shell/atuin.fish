@@ -6,7 +6,7 @@ set --erase ATUIN_HISTORY_ID
 
 function _atuin_preexec --on-event fish_preexec
     if not test -n "$fish_private_mode"
-        set -g ATUIN_HISTORY_ID (atuin history start -- "$argv[1]" 2>/dev/null)
+        set -g ATUIN_HISTORY_ID (atuin history start --shell fish -- "$argv[1]" 2>/dev/null)
     end
 end
 

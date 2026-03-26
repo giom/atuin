@@ -132,7 +132,8 @@ impl Importer for Xonsh {
                             .command(cmd.inp.trim())
                             .cwd(cmd.cwd)
                             .session(session.sessionid.clone())
-                            .hostname(self.hostname.clone());
+                            .hostname(self.hostname.clone())
+                            .shell("xonsh");
                         loader.push(entry.build().into()).await?;
                     }
                     None => {
@@ -142,7 +143,8 @@ impl Importer for Xonsh {
                             .command(cmd.inp.trim())
                             .cwd(cmd.cwd)
                             .session(session.sessionid.clone())
-                            .hostname(self.hostname.clone());
+                            .hostname(self.hostname.clone())
+                            .shell("xonsh");
                         loader.push(entry.build().into()).await?;
                     }
                 }

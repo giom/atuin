@@ -130,7 +130,8 @@ impl Importer for Resh {
                 .cwd(entry.pwd)
                 .hostname(entry.host)
                 // CHECK: should we add uuid here? It's not set in the other importers
-                .session(uuid_v7().as_simple().to_string());
+                .session(uuid_v7().as_simple().to_string())
+                .shell(entry.shell);
 
             h.push(imported.build().into()).await?;
         }

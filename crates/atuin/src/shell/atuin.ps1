@@ -117,7 +117,7 @@ New-Module -Name Atuin -ScriptBlock {
         # This makes it unreliable, so we go through an environment variable, which should always be consistent across versions.
         try {
             $env:ATUIN_COMMAND_LINE = $line
-            $script:atuinHistoryId = atuin history start --command-from-env
+            $script:atuinHistoryId = atuin history start --shell powershell --command-from-env
         }
         catch {
             # Ignore errors to avoid breaking the shell, see above.

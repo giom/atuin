@@ -164,6 +164,7 @@ impl Importer for ZshHistDb {
                 .exit(entry.exit_status)
                 .session(session.as_simple().to_string())
                 .hostname(hostname)
+                .shell("zsh")
                 .build();
             h.push(imported.into()).await?;
         }
